@@ -52,33 +52,36 @@
 	}
 </script>
 
-<div>
-	<FileDropzone name="files" onchange={onChangeHandler}>
-		{#snippet lead()}
-			<div class="flex justify-center">
-				{#if !isLoading}
-					<IconUpload size={30} />
-				{/if}
-			</div>
-		{/snippet}
+<FileDropzone
+	name="files"
+	accept=".json,application/json"
+	aria-label="Import a JSON form"
+	border="border border-dashed"
+	padding="p-3"
+	slotLead="mb-1"
+	onchange={onChangeHandler}
+>
+	{#snippet lead()}
+		{#if !isLoading}
+			<span class="flex justify-center"
+				><IconUpload size={20} stroke={1.75} aria-hidden="true" /></span
+			>
+		{/if}
+	{/snippet}
 
-		{#snippet message()}
-			{#if isLoading}
-				<Loader />
-				<p class="mt-10 text-xl font-bold">Loading . . .</p>
-			{:else}
-				<strong>Upload JSON file</strong> or drag and drop
-			{/if}
-		{/snippet}
-		{#snippet meta()}
-			{#if !isLoading}
-				<p>Do you have your work already started? Don't do it twice, upload your saved files</p>
-				<p>(This will replace your current work, so make sure you export it before)</p>
-			{/if}
-
-			{#if errorMessage}
-				<p>{errorMessage}</p>
-			{/if}
-		{/snippet}
-	</FileDropzone>
-</div>
+	{#snippet message()}
+		{#if isLoading}
+			<Loader />
+			<p class="text-sm" role="status">Reading file…</p>
+		{:else}
+			<strong class="text-sm">Import JSON</strong>
+		{/if}
+	{/snippet}
+	{#snippet meta()}
+		{#if errorMessage}
+			<p>{errorMessage}</p>
+		{:else if !isLoading}
+			<p>Choose a file or drop it here to replace your current fields.</p>
+		{/if}
+	{/snippet}
+</FileDropzone>

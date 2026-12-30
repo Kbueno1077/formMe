@@ -1,15 +1,13 @@
 <script lang="ts">
 	import { CodeBlock, getToastStore } from '@skeletonlabs/skeleton';
-	import { onDestroy } from 'svelte';
+	import { db } from '$lib/firebase/firebase';
 	import {
-		checkValues,
 		createdUrlsInSession,
 		exportDataJSON,
 		formTitle,
 		inputsStore,
 		storeInDB
 	} from '../../store/store';
-	import type { Field, SavedUrl } from '../../utils/types';
 	import { toastConfig } from '../../utils/validation';
 	import CheckBoxField from '../Fields/CheckBoxField.svelte';
 	import InputField from '../Fields/InputField.svelte';
@@ -21,31 +19,15 @@
 	import TabTitle from '../TabTilte/TabTitle.svelte';
 	import EmailAsk from '../EmailAsk/EmailAsk.svelte';
 
-	let inputs: Field[] = $state([]);
-	let title: string = $state('');
-	let createdUrlSession: SavedUrl[] = $state([]);
 	let creating = $state(false);
-
 	const toastStore = getToastStore();
 
-	const unsubscribe = inputsStore.subscribe((value: Field[]) => {
-		inputs = value;
-	});
-	const unsubscribeFormTitle = formTitle.subscribe((value: string) => {
-		title = value ?? '';
-	});
-
-	const unsubscribeCreatedUrls = createdUrlsInSession.subscribe((value: SavedUrl[]) => {
-		createdUrlSession = value ?? '';
-	});
-
-	const unsubs = () => {
-		unsubscribe();
-		unsubscribeFormTitle();
-		unsubscribeCreatedUrls();
-	};
-
 	const createForm = async () => {
+		if (!db) {
+			toastStore.trigger(toastConfig('Set up Firebase to create a shareable form link.', 'info'));
+			return;
+		}
+
 		creating = true;
 		const response = await storeInDB();
 
@@ -58,9 +40,7 @@
 		creating = false;
 	};
 
-	onDestroy(unsubs);
-
-	function getPopUpComponent(id: string, type: string) {
+	function getPopUpComponent(type: string) {
 		switch (type) {
 			case 'input':
 				return InputField;
@@ -82,57 +62,66 @@
 	}
 </script>
 
-<div class="container mx-auto mb-8 space-y-8 sm:p-4">
+<div class="shell workspace workspace-narrow">
 	<TabTitle
-		title="Form Result"
-		description="Great job customizing your inputs! In this Form tab, you'll see the final result of your creative form. "
+		title="Form"
+		description="Review your form, export it as JSON, or create a link to share."
 	/>
-	<div class="card variant-ghost-surface p-4">
-		<p class="text-center text-xl">
-			<strong>Note:</strong> After creating the form take the url and save it to check on the filled
-			one, share with the desired person, note that you must create 1 url for person
-		</p>
-	</div>
 
-	<EmailAsk />
-
-	{#if createdUrlSession.length > 0}
-		<h2 class="text-2xl font-bold">Created URLs in this session:</h2>
-		<ul class="list-disc space-y-4">
-			{#each createdUrlSession as savedUrl (savedUrl.id)}
-				<CodeBlock language={`URL for ${savedUrl.title}`} code={savedUrl.url}></CodeBlock>
-			{/each}
-		</ul>
-	{/if}
-
-	{#if inputs.length > 0}
-		<div class="card card-hover block space-y-10 p-4">
-			<h2 class="text-4xl font-bold">{title}</h2>
-
-			{#each inputs as input (input.id)}
-				{@const SvelteComponent = getPopUpComponent(input.id, input.component)}
-				<SvelteComponent id={input.id} isSubmitted={false} />
+	{#if $inputsStore.length > 0}
+		<div class="panel space-y-6 p-4 sm:p-6">
+			<h2 class="section-heading">{$formTitle || 'Untitled form'}</h2>
+			{#each $inputsStore as input (input.id)}
+				{@const FieldComponent = getPopUpComponent(input.component)}
+				{#if FieldComponent}
+					<FieldComponent id={input.id} isSubmitted={false} />
+				{/if}
 			{/each}
 		</div>
 	{:else}
-		<div class="card variant-ghost-surface p-4">
-			<p class="text-center">
-				No inputs to show. Please add them in the Components tab and edit them in the Preview tab
-			</p>
-		</div>
+		<p class="panel empty-state">
+			Add fields from the Components tab to see the finished form here.
+		</p>
 	{/if}
 
-	<div class="flex justify-end space-x-4">
-		<!-- <button class="variant-filled-primary btn" onclick={checkValues}> Check Values </button> -->
-		<button class="variant-filled-primary btn" onclick={exportDataJSON}> Export to JSON </button>
-		<button class="variant-filled-primary btn" onclick={createForm} disabled={creating}>
-			{#if creating}
-				<div
-					class="border-muted-300 h-7 w-7 animate-spin rounded-full border-4 border-t-primary-500"
-				></div>
-			{:else}
-				<span> Create Form </span>
-			{/if}
-		</button>
-	</div>
+	<section class="panel grid gap-4 p-4" aria-labelledby="share-heading">
+		<div>
+			<h2 id="share-heading" class="section-heading">Share or export</h2>
+			<p class="text-sm text-[var(--muted)]">
+				Create a separate link for each recipient. Keep each link to view the submission later.
+			</p>
+		</div>
+		<EmailAsk />
+		<div class="flex flex-wrap justify-end gap-2">
+			<button class="variant-outline-primary btn" type="button" onclick={exportDataJSON}
+				>Export JSON</button
+			>
+			<button
+				class="variant-filled-primary btn"
+				type="button"
+				onclick={createForm}
+				disabled={creating}
+			>
+				{creating ? 'Creating link…' : 'Create link'}
+			</button>
+		</div>
+	</section>
+
+	{#if $createdUrlsInSession.length > 0}
+		<section aria-labelledby="links-heading">
+			<h2 id="links-heading" class="section-heading">Links created this session</h2>
+			<ul class="space-y-2">
+				{#each $createdUrlsInSession as savedUrl (savedUrl.id)}
+					<li>
+						<CodeBlock
+							language={savedUrl.title}
+							code={savedUrl.url}
+							shadow="shadow-none"
+							buttonCopied="Copied"
+						/>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 </div>

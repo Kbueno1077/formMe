@@ -5,48 +5,44 @@
 	import { doc, getDoc } from 'firebase/firestore';
 	import { toastConfig } from '../../utils/validation';
 
-	let searchText = '';
-	let error = '';
-
+	let searchText = $state('');
 	const toastStore = getToastStore();
 
-	async function handleSearch(event: Event) {
+	async function handleSearch(event: SubmitEvent) {
 		event.preventDefault();
-		error = '';
+		const id = searchText.trim();
+		if (!id) return;
+
+		if (!db) {
+			toastStore.trigger(toastConfig('Set up Firebase to open saved forms.', 'info'));
+			return;
+		}
 
 		try {
-			const formRef = doc(db, 'forms', searchText);
-			const formSnap = await getDoc(formRef);
-
-			const id = formSnap.id;
-
-			if (id) {
-				goto(`/${id}`);
+			const formSnap = await getDoc(doc(db, 'forms', id));
+			if (formSnap.exists()) {
+				await goto(`/${formSnap.id}`);
 			} else {
-				toastStore.trigger(toastConfig('No matching document found', 'error'));
-
-				error = 'No matching document found';
+				toastStore.trigger(toastConfig('No form found for this ID.', 'error'));
 			}
-		} catch (err) {
-			console.error('Error searching documents:', err);
-			toastStore.trigger(toastConfig('Error searching documents:', 'error'));
-			error = 'Error searching documents';
+		} catch (error) {
+			console.error('Error searching forms:', error);
+			toastStore.trigger(toastConfig('Could not search for this form.', 'error'));
 		}
 	}
 </script>
 
-<div class="search-form">
-	<form onsubmit={handleSearch}>
-		<label for="searchInput">Use this Search function to look for a form using the form's id</label>
-		<div class="mt-2 flex items-center gap-2">
-			<input
-				type="text"
-				bind:value={searchText}
-				placeholder="Search your form..."
-				class="input"
-				id="searchInput"
-			/>
-			<button class="variant-filled-primary btn btn-sm" type="submit">Search</button>
-		</div>
-	</form>
-</div>
+<form onsubmit={handleSearch}>
+	<label for="searchInput" class="text-sm font-semibold">Find by form ID</label>
+	<div class="mt-2 flex items-center gap-2">
+		<input
+			id="searchInput"
+			type="text"
+			class="input"
+			placeholder="Form ID"
+			bind:value={searchText}
+			required
+		/>
+		<button class="variant-filled-primary btn btn-sm" type="submit">Search</button>
+	</div>
+</form>

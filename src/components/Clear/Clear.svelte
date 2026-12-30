@@ -1,18 +1,16 @@
 <script lang="ts">
 	import { getModalStore, getToastStore } from '@skeletonlabs/skeleton';
-	import basicTemplate1 from '../../utils/templates/BaiscForm1.json';
 	import { toastConfig } from '../../utils/validation';
 	import { clearAllInputs } from '../../store/store';
 
-	let selectedTemplate = $state();
 	const toastStore = getToastStore();
 	const modalStore = getModalStore();
 
 	const confirmModal = {
 		type: 'confirm' as const,
-		title: 'Confirmation',
-		body: 'Are you sure you want to proceed, This will remove all progress you have on current work?',
-		buttonTextConfirm: 'Yes, proceed',
+		title: 'Clear this form?',
+		body: 'This will remove the title and all fields from your current form.',
+		buttonTextConfirm: 'Clear form',
 		buttonTextCancel: 'Cancel',
 		response: (r: boolean) => {
 			if (r) {
@@ -31,17 +29,6 @@
 	}
 </script>
 
-<div class="flex gap-2">
-	<button
-		class="variant-filled btn btn-sm"
-		onclick={() => {
-			selectedTemplate = basicTemplate1.data;
-			triggerConfirm();
-		}}
-	>
-		Clear all
-	</button>
-</div>
-
-<style>
-</style>
+<button type="button" class="variant-outline-error btn btn-sm" onclick={triggerConfirm}>
+	Clear form
+</button>

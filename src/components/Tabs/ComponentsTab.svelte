@@ -1,144 +1,148 @@
 <script lang="ts">
-	import { InputChip } from '@skeletonlabs/skeleton';
+	import { getToastStore, InputChip } from '@skeletonlabs/skeleton';
 	import { addInput } from '../../store/store';
+	import type { Attribute } from '../../utils/types';
+	import { toastConfig } from '../../utils/validation';
 	import AddButton from '../AddButton/AddButton.svelte';
 	import TabTitle from '../TabTilte/TabTitle.svelte';
 
-	let list: string[] = $state(['foo', 'bar', 'fizz', 'buzz']);
+	let list = $state(['Example', 'Another value']);
+	const toastStore = getToastStore();
 
-	const inputTypes = [
-		{ type: 'text', icon: '🔤' },
-		{ type: 'email', icon: '✉️' },
-		{ type: 'password', icon: '🔒' },
-		{ type: 'number', icon: '🔢' },
-		{ type: 'date', icon: '📅' }
-	];
+	function addField(title: string, kind: string, attributes: Attribute) {
+		addInput(kind, attributes);
+		const toast = toastConfig(`${title} added.`, 'success');
+		toastStore.trigger({
+			...toast,
+			classes: `${toast.classes} toast-field-added`,
+			timeout: 2500,
+			hideDismiss: true
+		});
+	}
 </script>
 
-<div class="container mx-auto mb-8 space-y-8 sm:p-4">
-	<TabTitle
-		title="Components"
-		description="Explore our collection of meticulously crafted Input elements"
-	/>
-
-	<div class="card card-hover block p-4">
-		<div class="space-y-2">
-			<h3 class="h3">Input</h3>
-			<input class="input" type="text" placeholder="Input" disabled />
+{#snippet card(
+	title: string,
+	kind: string,
+	attributes: Attribute,
+	sample: import('svelte').Snippet
+)}
+	<section class="panel field-tile">
+		<div class="field-header">
+			<h2>{title}</h2>
+			<AddButton label={title} onAddClick={() => addField(title, kind, attributes)} />
 		</div>
-
-		<div class="justify-betwee mt-4 flex items-center">
-			<div class="flex flex-wrap gap-2">
-				{#each inputTypes as { type, icon }}
-					<button
-						class="'bg-gray-100 dark:hover:bg-gray-600'} flex items-center space-x-1 rounded-full px-3 py-2 text-sm font-medium
-							text-gray-700 transition-all duration-200 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300"
-					>
-						<span>{icon}</span>
-						<span>{type}</span>
-					</button>
-				{/each}
-			</div>
-			<AddButton onAddClick={() => addInput('input', { type: 'text' })} />
+		<div class="field-sample">
+			{@render sample()}
 		</div>
-	</div>
+	</section>
+{/snippet}
 
-	<div class="card card-hover block p-4">
-		<div class="space-y-2">
-			<h3 class="h3">Select</h3>
-			<select class="select" disabled>
-				<option value="1">Option 1</option>
-				<option value="2">Option 2</option>
-				<option value="3">Option 3</option>
-				<option value="4">Option 4</option>
-				<option value="5">Option 5</option>
+<div class="shell workspace">
+	<TabTitle title="Components" description="Choose the fields you want to add to your form." />
+
+	<div class="field-grid">
+		{#snippet textInput()}
+			<input class="input" placeholder="Short answer" aria-label="Example short answer" disabled />
+			<p class="sample-note">Text, email, password, number, or date</p>
+		{/snippet}
+		{@render card('Input', 'input', { type: 'text' }, textInput)}
+
+		{#snippet selectInput()}
+			<select class="select" aria-label="Example dropdown" disabled>
+				<option>Option 1</option>
+				<option>Option 2</option>
 			</select>
-		</div>
-		<div class="pt-4">
-			<AddButton onAddClick={() => addInput('select', { options: [] })} />
-		</div>
-	</div>
+		{/snippet}
+		{@render card('Dropdown', 'select', { options: [] }, selectInput)}
 
-	<div class="card card-hover block p-4">
-		<div class="space-y-2">
-			<h3 class="h3">Textarea</h3>
-
+		{#snippet textArea()}
 			<textarea
 				class="textarea"
-				rows="4"
+				rows="2"
+				placeholder="Long answer"
+				aria-label="Example long answer"
 				disabled
-				placeholder="Lorem ipsum dolor sit amet consectetur adipisicing elit."
 			></textarea>
-		</div>
-		<div class="pt-4">
-			<AddButton onAddClick={() => addInput('textarea', {})} />
-		</div>
-	</div>
+		{/snippet}
+		{@render card('Text area', 'textarea', {}, textArea)}
 
-	<div class="card card-hover block p-4">
-		<div class="space-y-2">
-			<h3 class="h3">Check Boxes</h3>
+		{#snippet checkboxes()}
+			<label class="sample-option"
+				><input class="checkbox" type="checkbox" checked disabled /> Option 1</label
+			>
+			<label class="sample-option"
+				><input class="checkbox" type="checkbox" disabled /> Option 2</label
+			>
+		{/snippet}
+		{@render card('Checkboxes', 'checkbox', {}, checkboxes)}
 
-			<h3 class="flex items-center space-x-2">
-				<input class="checkbox" type="checkbox" checked disabled />
-				<p>Option 1</p>
-			</h3>
-			<h3 class="flex items-center space-x-2">
-				<input class="checkbox" type="checkbox" disabled />
-				<p>Option 2</p>
-			</h3>
-			<h3 class="flex items-center space-x-2">
-				<input class="checkbox" type="checkbox" disabled />
-				<p>Option 3</p>
-			</h3>
-		</div>
+		{#snippet radioButtons()}
+			<label class="sample-option"
+				><input class="radio" type="radio" name="example-radio" checked disabled /> Option 1</label
+			>
+			<label class="sample-option"
+				><input class="radio" type="radio" name="example-radio" disabled /> Option 2</label
+			>
+		{/snippet}
+		{@render card('Radio buttons', 'radio', {}, radioButtons)}
 
-		<div class="pt-4">
-			<AddButton onAddClick={() => addInput('checkbox', {})} />
-		</div>
-	</div>
-
-	<div class="card card-hover block p-4">
-		<div class="space-y-2">
-			<h3 class="h3">Radio Buttons</h3>
-			<h3 class="flex items-center space-x-2">
-				<input class="radio" type="radio" checked name="radio-direct" value="1" disabled />
-				<p>Option 1</p>
-			</h3>
-			<h3 class="flex items-center space-x-2">
-				<input class="radio" type="radio" name="radio-direct" value="2" disabled />
-				<p>Option 2</p>
-			</h3>
-			<h3 class="flex items-center space-x-2">
-				<input class="radio" type="radio" name="radio-direct" value="3" disabled />
-				<p>Option 3</p>
-			</h3>
-		</div>
-
-		<div class="pt-4">
-			<AddButton onAddClick={() => addInput('radio', {})} />
-		</div>
-	</div>
-
-	<div class="card card-hover block p-4">
-		<div class="space-y-2">
-			<h3 class="h3">Website Input</h3>
-			<div class="input-group input-group-divider grid-cols-[auto_1fr_auto]">
+		{#snippet websiteInput()}
+			<div class="input-group input-group-divider grid-cols-[auto_1fr]">
 				<div class="input-group-shim">https://</div>
-				<input type="text" placeholder="www.example.com" disabled />
+				<input type="text" placeholder="example.com" aria-label="Example website" disabled />
 			</div>
-		</div>
-		<div class="pt-4">
-			<AddButton onAddClick={() => addInput('website', {})} />
-		</div>
-	</div>
-	<div class="card card-hover block p-4">
-		<div class="space-y-2">
-			<h3 class="h3">List of values</h3>
-			<InputChip bind:value={list} name="chips" placeholder="Enter any value..." disabled />
-		</div>
-		<div class="pt-4">
-			<AddButton onAddClick={() => addInput('list', { options: [] })} />
-		</div>
+		{/snippet}
+		{@render card('Website', 'website', {}, websiteInput)}
+
+		{#snippet listInput()}
+			<InputChip bind:value={list} name="chips" placeholder="Enter a value" disabled />
+		{/snippet}
+		{@render card('List of values', 'list', { options: [] }, listInput)}
 	</div>
 </div>
+
+<style>
+	.field-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+		gap: 0.875rem;
+	}
+
+	.field-tile {
+		min-width: 0;
+	}
+
+	.field-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.65rem 0.85rem;
+		border-bottom: 1px solid var(--line);
+		background: var(--surface);
+	}
+
+	.field-header h2 {
+		font-weight: 650;
+	}
+
+	.field-sample {
+		display: grid;
+		align-content: start;
+		gap: 0.5rem;
+		padding: 0.85rem;
+	}
+
+	.sample-note,
+	.sample-option {
+		color: var(--muted);
+		font-size: 0.875rem;
+	}
+
+	.sample-option {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+</style>

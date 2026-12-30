@@ -1,7 +1,7 @@
 import { getInputs } from '../store/store';
 import type { Field } from './types';
 
-export function createGetValue(input: Field) {
+export function createGetValue(input: Omit<Field, 'getValue'>) {
 	return function () {
 		if (input.component === 'checkbox') {
 			const checkboxSelected =

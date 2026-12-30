@@ -1,37 +1,36 @@
 <script lang="ts">
-	import { fade, fly } from 'svelte/transition';
-
 	interface Props {
-		title?: string;
+		title: string;
 		description?: string;
 	}
 
-	let {
-		title = 'Components',
-		description = 'Explore our collection of meticulously crafted UI elements'
-	}: Props = $props();
+	let { title, description }: Props = $props();
 </script>
 
-<div
-	class="w-full rounded-lg bg-gradient-to-br from-blue-50 to-purple-300 py-16 dark:from-blue-800 dark:to-purple-900 md:py-24"
->
-	<div class="container mx-auto px-4">
-		<div class="flex items-center justify-center">
-			<div
-				in:fly={{ x: -20, duration: 500 }}
-				class="border-l-4 border-blue-500 pl-4 dark:border-blue-400 md:pl-6"
-			>
-				<h2
-					class="text-4xl font-extrabold tracking-tight text-gray-800 dark:text-gray-100 md:text-5xl lg:text-6xl"
-				>
-					{title}
-				</h2>
-			</div>
-		</div>
-		<div in:fly={{ y: 20, duration: 500, delay: 400 }} class="mt-4 text-center">
-			<p class="text-md text-gray-600 dark:text-gray-300 md:text-lg">
-				{description}
-			</p>
-		</div>
-	</div>
-</div>
+<header class="page-heading">
+	<h1>{title}</h1>
+	{#if description}<p>{description}</p>{/if}
+</header>
+
+<style>
+	.page-heading {
+		display: grid;
+		gap: 0.65rem;
+		align-content: center;
+	}
+
+	h1 {
+		font-size: clamp(2.25rem, 5vw, 3.5rem);
+		font-weight: 650;
+		letter-spacing: -0.055em;
+		line-height: 1.05;
+		overflow-wrap: anywhere;
+	}
+
+	p {
+		max-width: 42ch;
+		color: var(--muted);
+		font-size: 1rem;
+		line-height: 1.6;
+	}
+</style>

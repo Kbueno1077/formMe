@@ -1,7 +1,5 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
-	import { inputsStore, updateFormTitle } from '../../store/store';
-	import type { Field } from '../../utils/types';
+	import { formTitle, inputsStore, updateFormTitle } from '../../store/store';
 	import CheckBoxField from '../Fields/CheckBoxField.svelte';
 	import InputField from '../Fields/InputField.svelte';
 	import ListvaluesField from '../Fields/ListvaluesField.svelte';
@@ -13,19 +11,7 @@
 	import PreviewWrapper from '../Wrapper/PreviewWrapper.svelte';
 	import Clear from '../Clear/Clear.svelte';
 
-	let inputs: Field[] = $state([]);
-	let formTitle: string = '';
-
-	const unsubscribe = inputsStore.subscribe((value) => (inputs = value));
-	onDestroy(unsubscribe);
-
-	function handleTitleChange(event: Event) {
-		const target = event.target as HTMLInputElement;
-		formTitle = target.value;
-		updateFormTitle(formTitle);
-	}
-
-	function getPopUpComponent(id: string, type: string) {
+	function getPopUpComponent(type: string) {
 		switch (type) {
 			case 'input':
 				return InputField;
@@ -47,38 +33,42 @@
 	}
 </script>
 
-<div class="container mx-auto mb-8 space-y-8 sm:p-4">
+<div class="shell workspace workspace-narrow">
 	<TabTitle
-		title="Input Preview"
-		description="Welcome to the Preview tab! Here you can personalize your form inputs to match your what your want"
+		title="Preview"
+		description="Name your form, arrange fields, and edit their settings."
 	/>
 
-	<div class="flex items-center gap-2">
-		<div class="w-full">
-			<label for="tilteInput">Add a title to your form</label>
+	<div class="panel flex flex-wrap items-end gap-3 p-4">
+		<div class="min-w-0 flex-1 basis-48">
+			<label for="form-title" class="text-sm font-semibold">Form title</label>
 			<input
-				id="tilteInput"
+				id="form-title"
 				class="input mt-2"
 				type="text"
-				placeholder="Form Title"
-				oninput={handleTitleChange}
+				placeholder="Enter a title"
+				value={$formTitle}
+				oninput={(event) => updateFormTitle(event.currentTarget.value)}
 			/>
 		</div>
-		<div class="mt-8">
-			<Clear />
-		</div>
+		<Clear />
 	</div>
 
-	{#if inputs.length > 0}
-		{#each inputs as input (input.id)}
-			<PreviewWrapper type={input.component} id={input.id} attributes={input.attributes}>
-				{@const SvelteComponent = getPopUpComponent(input.id, input.component)}
-				<SvelteComponent id={input.id} isSubmitted={false} />
-			</PreviewWrapper>
-		{/each}
-	{:else}
-		<div class="card variant-ghost-surface p-4">
-			<p class="text-center">No inputs to preview. Please add them in the Components tab.</p>
-		</div>
-	{/if}
+	<section aria-labelledby="fields-heading">
+		<h2 id="fields-heading" class="section-heading">Fields ({$inputsStore.length})</h2>
+		{#if $inputsStore.length > 0}
+			<div class="space-y-3">
+				{#each $inputsStore as input (input.id)}
+					<PreviewWrapper type={input.component} id={input.id} attributes={input.attributes}>
+						{@const FieldComponent = getPopUpComponent(input.component)}
+						{#if FieldComponent}
+							<FieldComponent id={input.id} isSubmitted={false} />
+						{/if}
+					</PreviewWrapper>
+				{/each}
+			</div>
+		{:else}
+			<p class="panel empty-state">Add fields from the Components tab to preview them here.</p>
+		{/if}
+	</section>
 </div>
