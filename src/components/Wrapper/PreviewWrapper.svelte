@@ -1,7 +1,6 @@
 <script lang="ts">
-	import { run } from 'svelte/legacy';
-
-	import { IconArrowDown, IconArrowUp, IconSquareX } from '@tabler/icons-svelte';
+	import type { Component } from 'svelte';
+	import { IconArrowDown, IconArrowUp, IconX } from '@tabler/icons-svelte';
 	import { moveInput, removeInput } from '../../store/store';
 	import type { Attribute } from '../../utils/types';
 	import CheckboxPopup from '../PopUps/CheckboxPopup.svelte';
@@ -21,60 +20,72 @@
 
 	let { id, type, attributes, children }: Props = $props();
 
-	let PopUpComponent:
-		| typeof CheckboxPopup
-		| typeof InputPopup
-		| typeof RadioPopup
-		| typeof SelectPopup
-		| typeof TextAreaPopup
-		| null = $state();
+	const popups: Record<string, Component<{ target?: string; attributes: Attribute }> | undefined> =
+		{
+			input: InputPopup,
+			textarea: TextAreaPopup,
+			select: SelectPopup,
+			radio: RadioPopup,
+			checkbox: CheckboxPopup,
+			website: WebsitePopup,
+			list: ListvaluesPopup
+		};
 
-	run(() => {
-		switch (type) {
-			case 'input':
-				PopUpComponent = InputPopup;
-				break;
-			case 'textarea':
-				PopUpComponent = TextAreaPopup;
-				break;
-			case 'select':
-				PopUpComponent = SelectPopup;
-				break;
-			case 'radio':
-				PopUpComponent = RadioPopup;
-				break;
-			case 'checkbox':
-				PopUpComponent = CheckboxPopup;
-				break;
-			case 'website':
-				PopUpComponent = WebsitePopup;
-				break;
-			case 'list':
-				PopUpComponent = ListvaluesPopup;
-				break;
-			default:
-				PopUpComponent = null;
-		}
-	});
+	const PopUpComponent = $derived(Object.hasOwn(popups, type) ? popups[type] : undefined);
 </script>
 
-<div class="flex gap-2">
-	<div class="card block w-full p-4">
-		<div class="mb-4 flex items-center justify-between">
-			<div class="flex items-center justify-self-start">
-				<button class="btn-icon" onclick={() => removeInput(id)}> <IconSquareX /> </button>
-				<h3 class="uppercase">{type}</h3>
-			</div>
-
+<div class="panel">
+	<div class="field-toolbar">
+		<h3>{type}</h3>
+		<div class="flex items-center gap-1">
+			<button
+				type="button"
+				class="btn-icon btn-icon-sm"
+				aria-label="Move field up"
+				onclick={() => moveInput(id, 'up')}
+			>
+				<IconArrowUp size={17} aria-hidden="true" />
+			</button>
+			<button
+				type="button"
+				class="btn-icon btn-icon-sm"
+				aria-label="Move field down"
+				onclick={() => moveInput(id, 'down')}
+			>
+				<IconArrowDown size={17} aria-hidden="true" />
+			</button>
 			{#if PopUpComponent}
 				<PopUpComponent target={id} {attributes} />
 			{/if}
+			<button
+				type="button"
+				class="btn-icon btn-icon-sm"
+				aria-label="Remove field"
+				onclick={() => removeInput(id)}
+			>
+				<IconX size={17} aria-hidden="true" />
+			</button>
 		</div>
+	</div>
+	<div class="p-4">
 		{@render children?.()}
 	</div>
-
-	<div class="flex flex-col items-center justify-center gap-2">
-		<button class=" btn-icon" onclick={() => moveInput(id, 'up')}><IconArrowUp /></button>
-		<button class="btn-icon" onclick={() => moveInput(id, 'down')}> <IconArrowDown /></button>
-	</div>
 </div>
+
+<style>
+	.field-toolbar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		border-bottom: 1px solid var(--line);
+		background: var(--surface);
+		padding: 0.45rem 0.75rem;
+	}
+
+	.field-toolbar h3 {
+		font-size: 0.875rem;
+		font-weight: 650;
+		text-transform: capitalize;
+	}
+</style>

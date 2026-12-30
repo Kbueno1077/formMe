@@ -1,49 +1,75 @@
 <script>
 	import { arrow, autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
-	import { AppBar, LightSwitch } from '@skeletonlabs/skeleton';
-	import { initializeStores, Toast, Modal } from '@skeletonlabs/skeleton';
+	import { initializeStores, LightSwitch, Modal, storePopup, Toast } from '@skeletonlabs/skeleton';
+	import { IconForms } from '@tabler/icons-svelte';
 
 	import '../app.css';
 
-	import { storePopup } from '@skeletonlabs/skeleton';
 	/** @type {{children?: import('svelte').Snippet}} */
 	let { children } = $props();
 	storePopup.set({ computePosition, autoUpdate, offset, shift, flip, arrow });
-
 	initializeStores();
 </script>
 
-<Modal />
-<Toast position="br" />
+<svelte:head>
+	<title>FormMe</title>
+</svelte:head>
 
-<AppBar>
-	{#snippet lead()}
-		<a href="/" class="flex items-center space-x-2">
-			<div class="rounded-lg bg-gradient-to-br from-blue-500 to-purple-600 p-2 shadow-lg">
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					class="h-8 w-8 text-white"
-					fill="none"
-					viewBox="0 0 24 24"
-					stroke="currentColor"
-				>
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						stroke-width="2"
-						d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"
-					/>
-				</svg>
-			</div>
-			<h1 class="text-3xl font-bold text-gray-800 dark:text-white">
-				Form<span class="text-blue-500">Me</span>
-			</h1>
+<Modal background="panel" shadow="shadow-none" buttonPositive="variant-filled-primary" />
+<Toast position="br" background="panel" shadow="shadow-none" buttonDismiss="btn-icon btn-icon-sm" />
+
+<header class="title-bar">
+	<div class="shell title-bar-inner">
+		<a href="/" class="wordmark">
+			<span class="app-icon"><IconForms size={22} stroke={1.75} aria-hidden="true" /></span>
+			FormMe
 		</a>
-	{/snippet}
-	{#snippet trail()}
-		<LightSwitch />
-	{/snippet}
-	<!-- <svelte:fragment slot="headline">(headline)</svelte:fragment> -->
-</AppBar>
+		<div class="appearance">
+			<span>Theme</span>
+			<LightSwitch rounded="rounded-none" />
+		</div>
+	</div>
+</header>
 
-{@render children?.()}
+<main>
+	{@render children?.()}
+</main>
+
+<style>
+	.title-bar {
+		background: #111e36;
+		color: #fff;
+	}
+
+	.title-bar-inner {
+		display: flex;
+		min-height: 4rem;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.wordmark,
+	.appearance {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.wordmark {
+		font-size: 1.2rem;
+		font-weight: 650;
+	}
+
+	.app-icon {
+		display: grid;
+		width: 2.25rem;
+		height: 2.25rem;
+		place-items: center;
+		background: var(--tile-blue);
+	}
+
+	.appearance {
+		font-size: 0.8125rem;
+		color: #d7e2f5;
+	}
+</style>

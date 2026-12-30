@@ -1,8 +1,13 @@
 import nodemailer from 'nodemailer';
 
-import { PRIVATE_EMAIL, PRIVATE_EMAIL_PASSWORD } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 
 export async function POST({ request }: { request: Request }) {
+	const { PRIVATE_EMAIL, PRIVATE_EMAIL_PASSWORD } = env;
+	if (!PRIVATE_EMAIL || !PRIVATE_EMAIL_PASSWORD) {
+		return Response.json({ error: 'Email notifications are not configured.' }, { status: 503 });
+	}
+
 	const { to, formUrl } = await request.json();
 
 	// Create a transporter object using SMTP transport

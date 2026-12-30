@@ -12,6 +12,28 @@ export const formTitle: Writable<string> = writable('');
 export const emailStore = writable('');
 export const isCheckedEmailStore = writable(false);
 
+const fieldLabels = new Map([
+	['input', 'Short answer'],
+	['email', 'Email address'],
+	['password', 'Password'],
+	['number', 'Number'],
+	['date', 'Date'],
+	['textarea', 'Long answer'],
+	['select', 'Dropdown'],
+	['checkbox', 'Checkboxes'],
+	['radio', 'Radio buttons'],
+	['website', 'Website'],
+	['list', 'List of values']
+]);
+
+function getDefaultFieldLabel(component: string, type?: Attribute['type']) {
+	return (
+		(component === 'input' && type ? fieldLabels.get(type) : undefined) ??
+		fieldLabels.get(component) ??
+		'Field'
+	);
+}
+
 // DB
 export async function storeInDB() {
 	const title = get(formTitle);
@@ -21,6 +43,8 @@ export async function storeInDB() {
 	if (!title) {
 		return 'Title Error';
 	}
+
+	if (!db) return null;
 
 	const inputs = get(inputsStore);
 
@@ -87,19 +111,23 @@ export function clearAllInputs() {
 	formTitle.set('');
 }
 
-export function addInput(component: string, attributes: object) {
+export function addInput(component: string, attributes: Attribute) {
 	const id = randomstring.generate(10);
+	const fieldAttributes = {
+		label: getDefaultFieldLabel(component, attributes.type),
+		withLabel: true,
+		...attributes
+	};
 
-	inputsStore.update((inputs: Field[]) => [
-		...inputs,
-		{
+	inputsStore.update((inputs) => {
+		const field = {
 			id,
 			component,
-			attributes,
-			index: inputs.length,
-			getValue: createGetValue({ id, component, attributes, index: inputs.length } as Field)
-		}
-	]);
+			attributes: fieldAttributes,
+			index: inputs.length
+		};
+		return [...inputs, { ...field, getValue: createGetValue(field) }];
+	});
 }
 
 export function moveInput(id: string, moveDirection: 'up' | 'down') {
@@ -205,10 +233,17 @@ export function importDataValuesFirestore(newInputs: InputValueType[]) {
 
 // ATTRIBUTES
 export function getInputAttributes(id: string) {
-	return derived(
-		inputsStore,
-		($inputs) => $inputs.find((input: Field) => input.id === id)?.attributes || {}
-	);
+	return derived(inputsStore, ($inputs): Attribute => {
+		const field = $inputs.find((input) => input.id === id);
+		if (!field) return {};
+
+		const { attributes = {}, component } = field;
+		if (attributes.label || attributes.placeholder || attributes.withLabel === false) {
+			return attributes;
+		}
+
+		return { ...attributes, label: getDefaultFieldLabel(component, attributes.type) };
+	});
 }
 
 export function getInputValue(id: string) {

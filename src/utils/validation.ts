@@ -44,30 +44,11 @@ export const validateImportedJson = (jsonData: unknown) => {
 };
 
 export const toastConfig = (message: string, type: string) => {
-	const global = {
-		message,
-		timeout: 5000
+	const tones: Record<string, string> = {
+		success: 'toast-success',
+		warning: 'toast-warning',
+		error: 'toast-error'
 	};
 
-	if (type === 'success') {
-		return { ...global, background: 'variant-filled-primary' };
-	}
-	if (type === 'warning') {
-		return { ...global, background: 'variant-filled-warning' };
-	}
-	if (type === 'error') {
-		return { ...global, background: 'variant-filled-error' };
-	}
-	if (type === 'info') {
-		return { ...global, background: 'variant-filled-secondary' };
-	}
-	if (type === 'custom') {
-		return {
-			...global,
-			background: 'bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 text-white',
-			classes: 'border-4 border-purple-500'
-		};
-	}
-
-	return { ...global };
+	return { message, timeout: 5000, classes: Object.hasOwn(tones, type) ? tones[type] : '' };
 };

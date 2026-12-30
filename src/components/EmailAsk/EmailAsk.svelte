@@ -28,22 +28,23 @@
 	<div class="w-full">
 		<div class="flex items-center gap-2">
 			<input
+				id="notify-by-email"
 				class="checkbox"
 				type="checkbox"
 				bind:checked={isChecked}
 				onchange={handleCheckboxChange}
 			/>
-			<label for="emailInput">
-				Get email Confirmation when submitted? When user submits your form you will get an email to
-				let you know
-			</label>
+			<label for="notify-by-email" class="text-sm font-semibold"
+				>Notify me by email when the form is submitted</label
+			>
 		</div>
 
 		<input
 			id="emailInput"
 			class="input mt-2"
-			type="text"
-			placeholder="Your email"
+			type="email"
+			aria-label="Notification email"
+			placeholder="you@example.com"
 			bind:value={email}
 			disabled={!isChecked}
 			oninput={() => emailStore.set(email)}

@@ -13,7 +13,6 @@
 	import Loader from '../../components/Loader/Loader.svelte';
 	import TabTitle from '../../components/TabTilte/TabTitle.svelte';
 	import {
-		checkValues,
 		extractValues,
 		importDataFirestore,
 		importDataValuesFirestore,
@@ -26,14 +25,18 @@
 
 	let formId = $page.params.formId;
 
-	let loading = $state(true);
+	let loading = $state(Boolean(db));
+	let loadError = $state('');
 	let title = $state('');
 	let isSubmitted = $state(false);
 	let email = $state('');
 
 	async function fetchFormData() {
+		if (!db) return;
+
 		try {
 			loading = true;
+			loadError = '';
 
 			const formRef = doc(db, 'forms', formId);
 			const formSnap = await getDoc(formRef);
@@ -48,17 +51,20 @@
 					importDataValuesFirestore(formSnap.get('inputValues'));
 				}
 			} else {
-				toastStore.trigger(toastConfig('Form not found', 'error'));
+				loadError = 'Form not found.';
 			}
 		} catch (err) {
 			console.error('Error fetching form:', err);
-			toastStore.trigger(toastConfig('Error loading form data', 'error'));
+			loadError = 'Could not load this form.';
 		} finally {
 			loading = false;
 		}
 	}
 
-	async function markFormAsSubmitted() {
+	async function markFormAsSubmitted(event: SubmitEvent) {
+		event.preventDefault();
+		if (!db) return;
+
 		try {
 			const inputValues = extractValues();
 			const formRef = doc(db, 'forms', formId);
@@ -99,7 +105,7 @@
 		if (formId) fetchFormData();
 	});
 
-	function getPopUpComponent(id: string, type: string) {
+	function getPopUpComponent(type: string) {
 		switch (type) {
 			case 'input':
 				return InputField;
@@ -121,49 +127,37 @@
 	}
 </script>
 
-<div class="container mx-auto mb-8 space-y-10 sm:p-4">
+<div class="shell workspace workspace-narrow">
 	<TabTitle
-		title={isSubmitted ? 'Submitted Form' : 'Fill and Submit Form'}
-		description={isSubmitted
-			? 'This is the filled and Submitted form'
-			: 'Fill the form below and submit it to save your data'}
+		title={title || 'Shared form'}
+		description={isSubmitted ? 'This form has already been submitted.' : undefined}
 	/>
 
-	{#if isSubmitted && !loading}
-		<div class="card variant-ghost-surface p-4">
-			<p class="mt-3 text-center text-xl">This Form has been submitted, Here is the content!</p>
+	{#if !db}
+		<p class="notice">Set up Firebase to open shared forms.</p>
+	{:else if loading}
+		<div class="panel empty-state" role="status">
+			<Loader />
+			<p class="mt-3">Loading form…</p>
 		</div>
-	{/if}
-
-	{#if loading}
-		<div class="flex w-full justify-center">
-			<div>
-				<Loader />
-				<p class="mt-10 text-xl font-bold">Loading . . .</p>
-			</div>
-		</div>
-	{/if}
-
-	{#if $inputsStore.length > 0}
-		<form onsubmit={markFormAsSubmitted} class="card card-hover block space-y-10 p-4">
-			<h2 class="text-4xl font-bold">{title}</h2>
-
+	{:else if loadError}
+		<p class="notice">{loadError}</p>
+	{:else if $inputsStore.length > 0}
+		<form onsubmit={markFormAsSubmitted} class="panel space-y-6 p-4 sm:p-6">
 			{#each $inputsStore as input (input.id)}
-				{@const SvelteComponent = getPopUpComponent(input.id, input.component)}
-				<SvelteComponent id={input.id} {isSubmitted} />
+				{@const FieldComponent = getPopUpComponent(input.component)}
+				{#if FieldComponent}
+					<FieldComponent id={input.id} {isSubmitted} />
+				{/if}
 			{/each}
 
 			{#if !isSubmitted}
-				<div class="flex justify-end space-x-4">
-					<button type="submit" class="variant-filled-primary btn btn-lg"> Submit </button>
+				<div class="flex justify-end">
+					<button type="submit" class="variant-filled-primary btn">Submit</button>
 				</div>
 			{/if}
 		</form>
-	{:else if !loading}
-		<div class="card variant-ghost-surface p-4">
-			<p class="text-center">
-				No inputs to show. Please add them in the Components tab and edit them in the Preview tab
-			</p>
-		</div>
+	{:else}
+		<p class="panel empty-state">This form has no fields.</p>
 	{/if}
 </div>

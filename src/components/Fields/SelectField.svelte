@@ -8,9 +8,10 @@
 	}
 
 	let { id, isSubmitted }: Props = $props();
-	let attributes: Attribute | undefined = $state(undefined);
+	let attributes: Attribute = $state({});
 	let inputValue: InputValueType | undefined = $state(undefined);
 	let hasError = $state(false);
+	const options = $derived(attributes?.options ?? []);
 
 	$effect(() => {
 		const attributesStore = getInputAttributes(id);
@@ -48,16 +49,16 @@
 	<select
 		{...attributes}
 		class={`select ${hasError ? 'select-error' : ''}`}
-		disabled={isSubmitted || attributes?.disabled || !attributes?.options}
+		disabled={isSubmitted || attributes?.disabled || options.length === 0}
 		{id}
 		value={inputValue?.value ?? ''}
 		onchange={validateInput}
 	>
-		{#if attributes?.options}
-			{#each attributes.options as option (option)}
-				<option value={option}>{option}</option>
-			{/each}
-		{/if}
+		{#each options as option (option)}
+			<option value={option}>{option}</option>
+		{:else}
+			<option value="">No options added</option>
+		{/each}
 	</select>
 
 	{#if hasError && attributes?.errorMessage}

@@ -22,8 +22,13 @@
 	}
 </script>
 
-<button class=" btn-icon" use:popup={popupFeatured}><IconAdjustmentsHorizontal /></button>
-<div class="card z-50 w-72 p-4 shadow-xl" data-popup={target}>
+<button
+	type="button"
+	class="btn-icon btn-icon-sm"
+	aria-label="Field settings"
+	use:popup={popupFeatured}><IconAdjustmentsHorizontal size={17} aria-hidden="true" /></button
+>
+<div class="card z-50 p-4" data-popup={target}>
 	<div class="space-y-2">
 		<div class="flex items-center gap-2">
 			<input
